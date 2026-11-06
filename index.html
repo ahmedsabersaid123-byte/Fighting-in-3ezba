@@ -126,6 +126,7 @@ function mix(P_,B,w,list){for(const b of list){const o=b*4,s=(P_[o]*B[o]+P_[o+1]
  const x=P_[o]+(s*B[o]-P_[o])*w,y=P_[o+1]+(s*B[o+1]-P_[o+1])*w,z=P_[o+2]+(s*B[o+2]-P_[o+2])*w,v=P_[o+3]+(s*B[o+3]-P_[o+3])*w,l=Math.hypot(x,y,z,v)||1;P_[o]=x/l;P_[o+1]=y/l;P_[o+2]=z/l;P_[o+3]=v/l}}
 const touchY=k=>{const h=CL[k].h;for(let i=0;i<CL[k].fr;i++)if(h[i*3+1]<=1.08)return i/30;return 0};
 const T0={land:touchY('land'),fallLand:touchY('fallLand'),jd:touchY('jumpDown')};
+let swingArms=false;const IARM=['LeftArm','RightArm','LeftForeArm','RightForeArm'].map(n=>D.bones.indexOf(n));
 const ARMS=D.bones.map((n,i)=>/^(Left|Right)(Shoulder|Arm|ForeArm|Hand.*)$/.test(n)?i:-1).filter(i=>i>=0);
 const ov={carry:{clip:'rifleIdle',ts:1,loop:true,s:0,t:0,list:ARMS},relax:{clip:'idle',ts:1,loop:true,s:0,t:0,list:ARMS},aim:{clip:'aimIdle',ts:1,loop:true,s:0,t:0},shoot:{clip:'shoot',ts:1,loop:true,s:0,t:0},reload:{clip:'reload',ts:1.3,loop:false,s:0,t:0},box:{clip:'boxing',ts:1,loop:true,s:0,t:0},knife:{clip:'knifeIdle',ts:1,loop:true,s:0,t:0}};
 let base=null,cur=null,fade=0,fadeD=.2;
@@ -180,7 +181,7 @@ bEdit:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7"/><path d="M24 4V10
 ICON.bFire2=ICON.bFire;
 ICON.bSL='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><path d="M28 14L18 24L28 34"/></svg>';ICON.bSR='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><path d="M20 14L30 24L20 34"/></svg>';
 ICON.bGas='<svg viewBox="0 0 48 48"><path class="f" d="M17 5H31L36 43H12Z"/><path d="M18 14H30M17 22H31M16 30H32" stroke="#000" stroke-opacity=".45"/></svg>';ICON.bBrk='<svg viewBox="0 0 48 48"><rect x="9" y="13" width="30" height="22" rx="4" class="f"/><path d="M15 21H33M15 28H33" stroke="#000" stroke-opacity=".45"/></svg>';
-ICON.bHB='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><path d="M20 33V15H27A5 5 0 0 1 27 25H20"/></svg>';ICON.bHorn='<svg viewBox="0 0 48 48"><path class="f" d="M7 19H15L28 10V38L15 29H7Z"/><path d="M34 17A9 9 0 0 1 34 31M38 12A15 15 0 0 1 38 36"/></svg>';
+ICON.bHB='<svg viewBox="0 0 48 48"><path d="M10 40L26 17"/><circle cx="30" cy="12" r="5" class="f"/><path d="M8 41H24M33 27A12 12 0 0 1 40 37"/></svg>';ICON.bHorn='<svg viewBox="0 0 48 48"><path class="f" d="M7 19H15L28 10V38L15 29H7Z"/><path d="M34 17A9 9 0 0 1 34 31M38 12A15 15 0 0 1 38 36"/></svg>';
 const WICON={rifle:'<svg viewBox="0 0 48 48"><path class="f" d="M3 22H29L33 18H45V25H33L29 29H21L19 39H13L15 29H3Z"/></svg>',
 knife:'<svg viewBox="0 0 48 48"><path class="f" d="M9 41L13 29L35 6L41 11L21 37Z"/></svg>',
 sword:'<svg viewBox="0 0 48 48"><path d="M10 38L39 7"/><path d="M13 25L23 35"/><circle class="f" cx="8" cy="40" r="3"/></svg>',
@@ -218,7 +219,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=1;({Space:'jump',
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyE')ACT.leanR();else if(e.code==='KeyG')ACT.leanL();else if(e.code==='KeyX')ACT.stand()});
 addEventListener('keyup',e=>keys[e.code]=0);
 // ---------- gameplay helpers
-let wdx=0,wdz=1;const SPD={walk:2.0,run:5.8,walkBack:1.6,runBack:3.6,strafeL:2.1,strafeR:2.1,crouchWalk:1.5,crouchBack:1.2,crouchStrafeL:1.45,crouchStrafeR:1.45,proneFwd:1.7,proneBack:1.4,pBack:1.4,runSt:5,walkSt:2.8,ascSt:2.4};
+let wdx=0,wdz=1;const SPD={walk:2.0,run:5.8,walkBack:1.6,runBack:3.6,strafeL:2.1,strafeR:2.1,crouchWalk:2.6,crouchBack:1.9,crouchStrafeL:2.3,crouchStrafeR:2.3,proneFwd:1.7,proneBack:1.4,pBack:1.4,runSt:5,walkSt:2.8,ascSt:2.4};
 function carHit(x,z){const sn=Math.sin(car.yaw),cs=Math.cos(car.yaw),dx=x-car.x,dz=z-car.z,ox=dx*cs-dz*sn,oz=dx*sn+dz*cs;return Math.abs(ox)<1.28&&Math.abs(oz)<2.75}
 function pushOutCar(){if(car.drv||(busy&&busy.free))return;const sn=Math.sin(car.yaw),cs=Math.cos(car.yaw),dx=P.x-car.x,dz=P.z-car.z;let ox=dx*cs-dz*sn,oz=dx*sn+dz*cs;if(Math.abs(ox)<1.28&&Math.abs(oz)<2.75){if(1.28-Math.abs(ox)<2.75-Math.abs(oz))ox=(ox<0?-1:1)*1.3;else oz=(oz<0?-1:1)*2.77;P.x=car.x+ox*cs+oz*sn;P.z=car.z-ox*sn+oz*cs}}
 function tryMove(dx,dz){const nx=P.x+dx,nz=P.z+dz,lim=P.y+.38,cb=!car.drv&&!(busy&&busy.free)&&!carHit(P.x,P.z),ok=(x,z)=>groundAt(x,z)<=lim&&!(cb&&carHit(x,z));if(ok(nx,nz)){P.x=nx;P.z=nz}else if(ok(nx,P.z))P.x=nx;else if(ok(P.x,nz))P.z=nz;P.x=clamp(P.x,-108,108);P.z=clamp(P.z,-108,108)}
@@ -261,6 +262,8 @@ function updGren(dt){for(let i=gren.length-1;i>=0;i--){const g=gren[i],r=.07;g.t
   g.m.position.copy(g.p);g.m.rotation.x+=dt*8;if(g.t>2.6){S.remove(g.m);gren.splice(i,1);explode(g.p.clone())}}
  for(let i=expl.length-1;i>=0;i--){const e=expl[i];e.t+=dt;const k=e.t/.45;e.sp.scale.setScalar(1+k*9);e.sp.material.opacity=Math.max(0,1-k);if(k>=1){S.remove(e.sp);expl.splice(i,1)}}}
 const LB=['Spine','Spine1','Spine2'].map(n=>D.bones.indexOf(n)),_q=new THREE.Quaternion(),_p=new THREE.Quaternion(),_r=new THREE.Quaternion(),_ax=new V3();
+function applyArmSwing(){if(!swingArms||!cur)return;ch.updateMatrixWorld(true);_ax.set(-Math.cos(yaw),0,Math.sin(yaw));const sw=.95*Math.cos(6.2832*(cur.t-.133)/.6667),rot=(i,a)=>{_r.setFromAxisAngle(_ax,a);const b=bones[i];b.parent.getWorldQuaternion(_p);_q.copy(_p).invert().multiply(_r).multiply(_p).multiply(b.quaternion);b.quaternion.copy(_q);b.updateMatrixWorld(true)};
+ rot(IARM[0],-sw);rot(IARM[1],sw);rot(IARM[2],1.1+.5*Math.max(0,-sw)/.95);rot(IARM[3],1.1+.5*Math.max(0,sw)/.95)}
 function applyPitch(){if(!fpp||dead||swimming||wall||car.drv||(busy&&busy.free))return;const a=cp*.55;if(Math.abs(a)<.004)return;ch.updateMatrixWorld(true);_ax.set(-Math.cos(yaw),0,Math.sin(yaw));_r.setFromAxisAngle(_ax,a/LB.length);for(const i of LB){const b=bones[i];b.parent.getWorldQuaternion(_p);_q.copy(_p).invert().multiply(_r).multiply(_p).multiply(b.quaternion);b.quaternion.copy(_q);b.updateMatrixWorld(true)}}
 function applyLean(dt){const lt=(dead||busy||air||fpp)?0:leanDir;lean+=clamp(lt-lean,-dt*5,dt*5);if(Math.abs(lean)<.002)return;
  ch.updateMatrixWorld(true);_ax.set(Math.sin(yaw),0,Math.cos(yaw));_r.setFromAxisAngle(_ax,(stance==='prone'?.4:.6)*lean/LB.length);
@@ -334,15 +337,17 @@ const carIn={gas:0,brk:0,sl:0,sr:0,hb:0};let steerSm=0,AC=null;
 function honk(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.45);g.connect(AC.destination);[392,494].forEach(f=>{const o=AC.createOscillator();o.type='square';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.46)})}catch(e){}}
 const CHW=[[-.9,2.3],[.9,2.3],[-.9,-2.3],[.9,-2.3]];
 function stepCar(dt){
- if(car.drv&&!(busy&&busy.cx)){const th=clamp((carIn.gas?1:0)-(carIn.brk?1:0)+((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)),-1,1),si=clamp((carIn.sr?1:0)-(carIn.sl?1:0)+((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)),-1,1);steerSm+=(si-steerSm)*Math.min(1,dt*(si?4.5:8));const steer=-steerSm;if(carIn.hb)car.v*=Math.pow(.2,dt);
+ if(car.drv&&!(busy&&busy.cx)){const th=clamp((carIn.gas?1:0)-(carIn.brk?1:0)+((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)),-1,1),si=clamp((carIn.sr?1:0)-(carIn.sl?1:0)+((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)),-1,1);steerSm+=(si-steerSm)*Math.min(1,dt*(si?4.5:8));const steer=-steerSm;
   if(th>.15)car.v+=th*(car.v<0?22:11)*dt;else if(th<-.15)car.v+=th*(car.v>.5?26:8)*dt;else car.v*=Math.pow(.55,dt);
   car.v=clamp(car.v,-9,30);car.st+=(steer*(carIn.hb?.9:.55)*clamp(1-Math.abs(car.v)/45,.35,1)-car.st)*Math.min(1,dt*6);
   if(performance.now()-lastLook>1200&&Math.abs(car.v)>2){let da=car.yaw-cy;da=Math.atan2(Math.sin(da),Math.cos(da));cy+=da*Math.min(1,dt*1.6)}}
  else{car.v*=Math.pow(.25,dt);car.st*=Math.pow(.2,dt);steerSm=0}
- car.yaw+=car.v/2.85*Math.tan(car.st)*dt;const sn=Math.sin(car.yaw),cs=Math.cos(car.yaw);
- const nx=car.x+sn*car.v*dt,nz=car.z+cs*car.v*dt;let hit=false;
- for(const[ox,oz]of[[-.9,2.4],[.9,2.4],[-.9,-2.3],[.9,-2.3],[0,2.4],[0,-2.3]]){if(groundAt(nx+cs*ox+sn*oz,nz-sn*ox+cs*oz)>car.y+.5){hit=true;break}}
- if(hit)car.v*=-.25;else{car.x=nx;car.z=nz}
+ const f0=Math.sin(car.yaw),f1=Math.cos(car.yaw),Wx=f0*car.v+f1*(car.vl||0),Wz=f1*car.v-f0*(car.vl||0),hb=car.drv&&carIn.hb;
+ car.yaw+=car.v/2.85*Math.tan(car.st)*(hb?1.25:1)*dt;const sn=Math.sin(car.yaw),cs=Math.cos(car.yaw);
+ let vf=Wx*sn+Wz*cs,vl=Wx*cs-Wz*sn;vl*=Math.exp(-(hb?1.8:12)*dt);if(hb)vf*=Math.exp(-.5*dt);car.v=vf;car.vl=vl;
+ const wx=sn*vf+cs*vl,wz=cs*vf-sn*vl,nx=car.x+wx*dt,nz=car.z+wz*dt,ml=Math.hypot(wx,wz)||1,bx=-wx/ml*.5,bz=-wz/ml*.5;
+ const blocked=(x,z)=>{for(const[ox,oz]of[[-.9,2.4],[.9,2.4],[-.9,-2.3],[.9,-2.3],[0,2.4],[0,-2.3]]){const px=x+cs*ox+sn*oz,pz=z-sn*ox+cs*oz;if(groundAt(px,pz)-groundAt(px+bx,pz+bz)>.55)return true}return false};
+ if(!blocked(nx,nz)){car.x=nx;car.z=nz}else if(!blocked(nx,car.z)){car.x=nx;car.v*=.92;car.vl*=.92}else if(!blocked(car.x,nz)){car.z=nz;car.v*=.92;car.vl*=.92}else{const sp=Math.hypot(wx,wz);if(sp>6)shake=Math.max(shake,Math.min(.5,sp*.03));car.v*=-.3;car.vl*=-.3}
  const h=CHW.map(([ox,oz])=>groundAt(car.x+cs*ox+sn*oz,car.z-sn*ox+cs*oz)),hf=(h[0]+h[1])/2,hr=(h[2]+h[3])/2,hl=(h[1]+h[3])/2,hrr=(h[0]+h[2])/2;
  car.y+=((hf+hr)/2-car.y)*Math.min(1,dt*12);car.pitch+=(Math.atan2(hf-hr,4.6)-car.pitch)*Math.min(1,dt*8);car.roll+=(Math.atan2(hl-hrr,1.8)-car.roll)*Math.min(1,dt*8);
  CARG.position.set(car.x,car.y,car.z);CARG.rotation.set(-car.pitch,car.yaw,car.roll);
@@ -354,11 +359,11 @@ function toggleCar(){
   startBusy('carExit',{ts:2.2,fade:.2,rm:true});Object.assign(busy,{cx:1,free:1,hr:1,after:()=>{car.drv=false;document.body.classList.remove('drv');P.y=groundAt(P.x,P.z);yaw=car.yaw+Math.PI/2;vel.set(0,0,0)}});return}
  if(dead||busy||air||wall||swimming)return;if(Math.hypot(P.x-car.x,P.z-car.z)>4.5)return;
  enterCar()}
-function enterCar(){sitting=false;aiming=false;leanDir=0;stance='stand';fireHeld=false;fireIds.clear();vel.set(0,0,0);const fd=$('fade');fd.style.opacity=1;
+function enterCar(){sitting=false;aiming=false;leanDir=0;stance='stand';fireHeld=false;fireIds.clear();vel.set(0,0,0);const fd={style:{}};
  setTimeout(()=>{if(dead||car.drv){fd.style.opacity=0;return}const c=D.clips.carExit,e=c.rm[c.rm.length-1],s=D.car.seat,sn=Math.sin(car.yaw),cs=Math.cos(car.yaw),lx=s[0]+e[0],lz=s[2]+e[1];
   P.set(car.x+cs*lx+sn*lz,car.y,car.z-sn*lx+cs*lz);P.y=groundAt(P.x,P.z);yaw=car.yaw;base=null;busy=null;
   startBusy('carExit',{ts:-2.3,start:c.dur,dur:c.dur/2.3,fade:.1,rm:true});
-  Object.assign(busy,{cx:1,free:1,hr:1,after:()=>{car.drv=true;base=null}});fd.style.opacity=0},150)}
+  Object.assign(busy,{cx:1,free:1,hr:1,after:()=>{car.drv=true;base=null}});fd.style.opacity=0},0)}
 // ---------- main update
 function update(dt){now+=dt;if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=carIn.hb=0}
  const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
@@ -386,7 +391,7 @@ function update(dt){now+=dt;if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=c
   else if(stance==='crouch')key=!mag?((aiming||firing)?'crouchAim':'crouchIdle'):(Math.abs(r)>Math.abs(f)?(r>0?'crouchStrafeR':'crouchStrafeL'):(f>=-.3?'crouchWalk':'crouchBack'));else key=mag?(f<-.3?'pBack':'proneFwd'):(firing?'pFire':(faceCam&&d<-.6?'pTurnR':(faceCam&&d>.6?'pTurnL':'proneIdle')));
   if(weapon==='none'&&(key==='rifleIdle'||key==='aimIdle'))key='idle';if(sitting)key='sit';const sp=(mag&&SPD[key])?SPD[key]*(run?(weapon==='rifle'?1:1.3):Math.max(.6,mag)):0,t=new V3(wdx*sp,0,wdz*sp);
   vel.lerp(t,Math.min(1,dt*(air?2.5:14)));
-  if(!air)setBase(key,.2,false,stance==='prone'?2.5:(key==='run'&&weapon!=='rifle')?1.3:(key==='runSt'||key==='walkSt'||key==='ascSt')?1.5:1);
+  if(!air)setBase(key,.2,false,stance==='prone'?2.5:(key==='run'&&weapon!=='rifle')?1.3:/^crouch(Walk|Back|Strafe)/.test(key)?1.6:(key==='runSt'||key==='walkSt'||key==='ascSt')?1.5:1);
  }
  if(!swimming&&!wall)tryMove(vel.x*dt*((busy&&!busy.run)?0:1),vel.z*dt*((busy&&!busy.run)?0:1));
  pushOutCar();
@@ -402,10 +407,11 @@ function update(dt){now+=dt;if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=c
  if(P.y<-30||P.y>200)respawn();
  if(visY<-900)visY=P.y;if(air||swimming||wall||car.drv||(busy&&busy.cl)||Math.abs(P.y-visY)>1.2)visY=P.y;else visY+=(P.y-visY)*Math.min(1,dt*16);ch.position.set(P.x,visY,P.z);ch.rotation.y=yaw;
  // overlays (upper body)
- const can=!busy&&!dead&&stance!=='prone'&&!(air&&jumpClip)&&!wall&&!swimming&&!sitting&&!car.drv,des=!can?null:weapon!=='rifle'?(runningNow?null:(weapon==='knife'||weapon==='sword')?'knife':null):reloading>0?'reload':(firing&&now-lastShot<.3)?'shoot':(aiming||fpp)?'aim':null;
- const desC=(stance==='crouch'&&!busy&&!dead&&!wall&&!swimming&&!sitting&&!car.drv&&!aiming&&!firing&&!fpp)?(weapon==='rifle'?'carry':'relax'):null;
+ const can=!busy&&!dead&&stance!=='prone'&&!(air&&jumpClip)&&!wall&&!swimming&&!sitting&&!car.drv,des=!can?null:weapon!=='rifle'?(runningNow?'relax':(weapon==='knife'||weapon==='sword')?'knife':null):reloading>0?'reload':(firing&&now-lastShot<.3)?'shoot':(aiming||fpp)?'aim':null;
+ const desC=(!busy&&!dead&&!wall&&!swimming&&!sitting&&!car.drv&&!aiming&&!firing&&!fpp)?(stance==='crouch'?(weapon==='rifle'?'carry':'relax'):(stance==='prone'&&weapon!=='rifle')?'relax':null):null;
+ swingArms=(runningNow&&weapon!=='rifle'&&stance==='stand'&&!busy&&cur&&cur.k==='run');
  for(const k in ov){const o=ov[k],tg=(k===des||k===desC)?1:0;if(o.s<=.002&&tg&&k!=='reload')o.t=0;o.s=clamp(o.s+clamp(tg-o.s,-dt*7,dt*7),0,1)}
- animate(dt);applyLean(dt);applyPitch();bones[HEAD].scale.setScalar(fpp?.001:1);ch.updateMatrixWorld(true);{const hid=!!(busy&&busy.hr)||swimming||!!wall||sitting||dead||car.drv;rifle.visible=!hid&&weapon==='rifle';knife.visible=!hid&&weapon==='knife';sword.visible=!hid&&weapon==='sword'}stool.visible=sitting;if(sitting)stool.position.set(P.x-Math.sin(yaw)*.12,visY+.23,P.z-Math.cos(yaw)*.12);gHand.visible=!!(busy&&busy.hr&&busy.rel!=null);
+ animate(dt);applyLean(dt);applyPitch();applyArmSwing();bones[HEAD].scale.setScalar(fpp?.001:1);ch.updateMatrixWorld(true);{const hid=!!(busy&&busy.hr)||swimming||!!wall||sitting||dead||car.drv;rifle.visible=!hid&&weapon==='rifle';knife.visible=!hid&&weapon==='knife';sword.visible=!hid&&weapon==='sword'}stool.visible=sitting;if(sitting)stool.position.set(P.x-Math.sin(yaw)*.12,visY+.23,P.z-Math.cos(yaw)*.12);gHand.visible=!!(busy&&busy.hr&&busy.rel!=null);
  updGren(dt);if(flash.visible){flash.t-=dt;if(flash.t<=0)flash.visible=false}
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t+=dt;t.l.material.opacity=1-t.t/.12;if(t.t>.12){S.remove(t.l);t.l.geometry.dispose();tracers.splice(i,1)}}
  for(const t of targets){if(t.down){t.t+=dt;t.pv.rotation.x=-Math.min(1,t.t*5)*Math.PI/2;if(t.t>3){t.down=0;t.pv.rotation.x=0;t.disc.material.color.set(0xd8382c)}}}
