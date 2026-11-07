@@ -221,7 +221,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=1;({Space:'jump',
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyE')ACT.leanR();else if(e.code==='KeyG')ACT.leanL();else if(e.code==='KeyX')ACT.stand()});
 addEventListener('keyup',e=>keys[e.code]=0);
 // ---------- gameplay helpers
-let wdx=0,wdz=1;const SPD={walk:2.0,run:5.8,walkBack:1.6,runBack:3.6,strafeL:2.1,strafeR:2.1,crouchWalk:2.6,crouchBack:1.9,crouchStrafeL:2.3,crouchStrafeR:2.3,proneFwd:1.7,uCrawl:1.7,rCrawl:1.7,uRun:5.55,proneBack:1.4,pBack:1.4,runSt:5,walkSt:2.8,ascSt:2.4};
+let wdx=0,wdz=1;const SPD={walk:2.0,run:5.8,walkBack:1.6,runBack:3.6,strafeL:2.1,strafeR:2.1,crouchWalk:3.6,crouchBack:2.6,crouchStrafeL:3.2,crouchStrafeR:3.2,proneFwd:1.7,uCrawl:1.7,rCrawl:1.7,uRun:5.55,proneBack:1.4,pBack:1.4,runSt:5,walkSt:2.8,ascSt:2.4};
 function carHit(x,z){const sn=Math.sin(car.yaw),cs=Math.cos(car.yaw),dx=x-car.x,dz=z-car.z,ox=dx*cs-dz*sn,oz=dx*sn+dz*cs;return Math.abs(ox)<1.28&&Math.abs(oz)<2.75}
 function pushOutCar(){if(car.drv||(busy&&busy.free))return;const sn=Math.sin(car.yaw),cs=Math.cos(car.yaw),dx=P.x-car.x,dz=P.z-car.z;let ox=dx*cs-dz*sn,oz=dx*sn+dz*cs;if(Math.abs(ox)<1.28&&Math.abs(oz)<2.75){if(1.28-Math.abs(ox)<2.75-Math.abs(oz))ox=(ox<0?-1:1)*1.3;else oz=(oz<0?-1:1)*2.77;P.x=car.x+ox*cs+oz*sn;P.z=car.z-ox*sn+oz*cs}}
 function tryMove(dx,dz){const nx=P.x+dx,nz=P.z+dz,lim=P.y+.38,cb=!car.drv&&!(busy&&busy.free)&&!carHit(P.x,P.z),ok=(x,z)=>groundAt(x,z)<=lim&&!(cb&&carHit(x,z));if(ok(nx,nz)){P.x=nx;P.z=nz}else if(ok(nx,P.z))P.x=nx;else if(ok(P.x,nz))P.z=nz;P.x=clamp(P.x,-108,108);P.z=clamp(P.z,-108,108)}
@@ -248,10 +248,10 @@ const gGeo=new THREE.SphereGeometry(.07,10,8),gMat=new THREE.MeshLambertMaterial
 function throwNow(sp){grenN--;const o=new V3();bones[RHI].getWorldPosition(o);const d=new V3(Math.sin(cy)*Math.cos(cp),Math.sin(cp)+.28,Math.cos(cy)*Math.cos(cp)).normalize();
  const m=new THREE.Mesh(gGeo,gMat);m.castShadow=true;S.add(m);m.position.copy(o);gren.push({m,p:o,v:d.multiplyScalar(sp).addScaledVector(vel,.5),t:0})}
 function throwG(){if(busy||dead||air||reloading||car.drv)return;if(grenN<=0){say('مفيش قنابل');return}
- if(stance==='crouch'){aiming=false;startBusy('crouchToStand',{ts:3,after:()=>{stance='stand';throwG()}});return}
+ const wasC=stance==='crouch';if(wasC){aiming=false;stance='stand'}
  const run=stance==='stand'&&mag>.5,k=stance==='prone'?'gProne':run?'gRun':'gThrow',rel={gProne:1.9,gRun:1.67,gThrow:1.97}[k];
  aiming=false;if(stance==='stand'&&!run)yaw=cy;
- startBusy(k,{ts:1.6,fade:.15});Object.assign(busy,{hr:1,run,rel,fire:()=>throwNow(stance==='prone'?14:run?22:20)})}
+ startBusy(k,{ts:1.6,fade:.15,after:wasC?()=>{stance='crouch';base=null}:undefined});Object.assign(busy,{hr:1,run,rel,fire:()=>throwNow(stance==='prone'?14:run?22:20)})}
 function peek(){if(busy||dead||air||stance!=='crouch'||reloading||ammo<=0)return;yaw=cy;aiming=false;startBusy('peek',{ts:1.2,fade:.12});busy.shots=[.75,.9,1.05,1.2,1.35]}
 function block(){if(busy||dead||air||stance!=='stand')return;aiming=false;startBusy('block',{ts:1.5,fade:.12})}
 function drop(){if(dead)return;busy=null;base=null;stance='stand';aiming=false;P.y=groundAt(P.x,P.z)+15;air=true;vy=0;jumpClip=false;vel.set(0,0,0)}
@@ -393,7 +393,7 @@ function update(dt){now+=dt;if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=c
   else if(stance==='crouch')key=!mag?((aiming||firing)?'crouchAim':'crouchIdle'):(Math.abs(r)>Math.abs(f)?(r>0?'crouchStrafeR':'crouchStrafeL'):(f>=-.3?'crouchWalk':'crouchBack'));else key=mag?(f<-.3?'pBack':'proneFwd'):(firing?'pFire':(faceCam&&d<-.6?'pTurnR':(faceCam&&d>.6?'pTurnL':'proneIdle')));
   if(weapon==='none'&&(key==='rifleIdle'||key==='aimIdle'))key='idle';if(key==='run'&&weapon!=='rifle'&&stance==='stand')key='uRun';if(key==='proneIdle'&&weapon!=='rifle')key='proneHold';if(key==='proneFwd')key=weapon==='rifle'?'rCrawl':'uCrawl';if(sitting)key='sit';const sp=(mag&&SPD[key])?SPD[key]*(run?(weapon==='rifle'?1:1.3):Math.max(.6,mag)):0,t=new V3(wdx*sp,0,wdz*sp);
   vel.lerp(t,Math.min(1,dt*(air?2.5:14)));
-  if(!air)setBase(key,.2,false,(key==='lowIdle'||key==='proneHold')?0:stance==='prone'?(key==='lowCrawl'?2.2:2.5):key==='uRun'?1.2:/^crouch(Walk|Back|Strafe)/.test(key)?1.6:(key==='runSt'||key==='walkSt'||key==='ascSt')?1.5:1);if(key==='proneHold'&&cur&&cur.ts===0&&cur.t===0)cur.t=.1;
+  if(!air)setBase(key,.2,false,(key==='lowIdle'||key==='proneHold')?0:stance==='prone'?(key==='lowCrawl'?2.2:2.5):key==='uRun'?1.2:/^crouch(Walk|Back|Strafe)/.test(key)?2.2:(key==='runSt'||key==='walkSt'||key==='ascSt')?1.5:1);if(key==='proneHold'&&cur&&cur.ts===0&&cur.t===0)cur.t=.1;
  }
  if(!swimming&&!wall)tryMove(vel.x*dt*((busy&&!busy.run)?0:1),vel.z*dt*((busy&&!busy.run)?0:1));
  pushOutCar();
