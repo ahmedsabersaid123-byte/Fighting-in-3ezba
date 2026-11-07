@@ -22,7 +22,7 @@ button.on{background:rgba(232,185,35,.5);border-color:#ffd34d}button:active{back
 #bCar{display:none}#bCar.show{display:flex}
 body.drv #rp button:not(#bCar):not(#bView),body.drv #wbar,body.drv #ring{display:none!important}
 .cb{display:none}body.drv .cb,body.edt .cb{display:flex}
-#bSit{display:none!important}#gtm{position:fixed;top:44px;left:50%;transform:translateX(-50%);font:700 15px Tahoma,sans-serif;color:#ffe066;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}
+#bDo{display:none!important}#gtm{position:fixed;top:44px;left:50%;transform:translateX(-50%);font:700 15px Tahoma,sans-serif;color:#ffe066;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}
 body.edt #ring{pointer-events:auto;z-index:5}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .13s;z-index:7}body.drv #bCar{display:flex!important}
 .g{background:rgba(0,0,0,.6)!important}
@@ -158,7 +158,7 @@ const keys={};let jx=0,jy=0;
 let editing=false,sel=null,leanDir=0,lean=0;const fireIds=new Map();
 function doAct(n){if(car.drv&&!['car','view','edit','sprint'].includes(n))return;if(sitting&&n!=='sit')sitting=false;if(swimming&&!['view','edit','sprint','drop','die','hit','fall','weapon'].includes(n))return;if(wall&&!['jump','view','edit','die','hit','fall','drop'].includes(n))return;ACT[n]()}
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(editing&&b.dataset.a!=='edit')return;doAct(b.dataset.a)}));
-const BTN=['bFire2','bLL','bLR','bView','bAim','bJump','bPr','bCr','bRe','bSpr','bRo','bDo','bPeek','bBlk','bCar','bSL','bSR','bGas','bBrk','bHB','bHorn','ring'],DEF={ring:[13,76,1],bSL:[8,82,1.5],bSR:[21,82,1.5],bGas:[91,74,2],bBrk:[76,86,1.5],bHB:[80,60,1],bHorn:[91,47,.9],bFire2:[8.3,46.5,1.6],bLL:[20,42,.9],bLR:[28,42.5,.9],bView:[79.5,35.6,.8],bAim:[92.4,52.2,1.3],bJump:[94.7,70,1.3],bPr:[94.7,86.5,1.3],bCr:[86.9,90.5,1.05],bRe:[78.3,90.5,1],bSpr:[82,24,.75],bRo:[71,90.5,.9],bDo:[70,73,.85],bSit:[57,12,.7],bPeek:[37,62,.8],bBlk:[44,62,.8],bCar:[62,66,1.1]};
+const BTN=['bFire2','bLL','bLR','bView','bAim','bJump','bPr','bCr','bRe','bSpr','bRo','bSit','bPeek','bBlk','bCar','bSL','bSR','bGas','bBrk','bHB','bHorn','ring'],DEF={ring:[13,76,1],bSL:[8,82,1.5],bSR:[21,82,1.5],bGas:[91,74,2],bBrk:[76,86,1.5],bHB:[80,60,1],bHorn:[91,47,.9],bFire2:[8.3,46.5,1.6],bLL:[20,42,.9],bLR:[28,42.5,.9],bView:[79.5,35.6,.8],bAim:[92.4,52.2,1.3],bJump:[94.7,70,1.3],bPr:[94.7,86.5,1.3],bCr:[86.9,90.5,1.05],bRe:[78.3,90.5,1],bSpr:[82,24,.75],bRo:[71,90.5,.9],bDo:[70,73,.85],bSit:[57,12,.7],bPeek:[37,62,.8],bBlk:[44,62,.8],bCar:[62,66,1.1]};
 
 const _H=(x,y,r=4.3)=>`<circle class="f" cx="${x}" cy="${y}" r="${r}"/>`,_L=(...p)=>`<polyline points="${p.join(' ')}"/>`;
 const _stand=_H(24,8)+_L('24,14','24,28')+_L('17,27','24,17','31,27')+_L('19,44','24,28','29,44');
@@ -377,8 +377,8 @@ function enterCar(){sitting=false;aiming=false;leanDir=0;stance='stand';fireHeld
   Object.assign(busy,{cx:1,free:1,hr:1,after:()=>{car.drv=true;base=null}});fd.style.opacity=0},0)}
 // ---------- main update
 function update(dt){now+=dt;
- if(mag>.92&&!aiming&&!car.drv&&(stance==='stand'||stance==='crouch'))autoT+=dt;else if(mag<.1){autoT=0;autoRun=false}
- if(autoT>.35)autoRun=true;if(autoRun&&stance==='crouch'&&!busy&&!air&&!dead)ACT.stand();
+ if(mag>.8&&!aiming&&!car.drv&&(stance==='stand'||stance==='crouch'))autoT+=dt;else if(mag<.1){autoT=0;autoRun=false}
+ if(autoT>.12)autoRun=true;ring.style.borderColor=autoRun?'#ffd34d':'';
 if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=carIn.hb=0}
  const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
  mx=jx+kx;my=jy+ky;mag=Math.min(1,Math.hypot(mx,my));if(mag<.15){mag=0}
@@ -403,9 +403,9 @@ if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=carIn.hb=0}
   if(mag>0&&!air&&stance==='stand'&&P.x>11.2&&P.x<16.8&&P.z>5.4&&P.z<15.4)stairT=.35;stairT=Math.max(0,stairT-dt);onStairs=stairT>0;
   if(stance==='stand'){if(!mag)key=faceCam&&Math.abs(d)>.6?(d>0?'turnL':'turnR'):(aiming||firing)?'aimIdle':'rifleIdle';else if(Math.abs(f)>=Math.abs(r))key=f>=0?(onStairs?(run?'runSt':mag>.55?'walkSt':'ascSt'):(run?'run':'walk')):(run?'runBack':'walkBack');else key=r>0?'strafeR':'strafeL'}
   else if(stance==='crouch')key=!mag?((aiming||firing)?'crouchAim':'crouchIdle'):(Math.abs(r)>Math.abs(f)?(r>0?'crouchStrafeR':'crouchStrafeL'):(f>=-.3?'crouchWalk':'crouchBack'));else key=mag?(f<-.3?'pBack':'proneFwd'):(firing?'pFire':(faceCam&&d<-.6?'pTurnR':(faceCam&&d>.6?'pTurnL':'proneIdle')));
-  if(weapon==='none'&&(key==='rifleIdle'||key==='aimIdle'))key='idle';if(key==='run'&&weapon!=='rifle'&&stance==='stand')key='uRun';if(key==='proneIdle'&&weapon!=='rifle')key='proneHold';if(key==='proneFwd')key=weapon==='rifle'?'rCrawl':'uCrawl';if(sitting)key='sit';const sp=(mag&&SPD[key])?SPD[key]*(run?(weapon==='rifle'?1:1.3):Math.max(.6,mag)):0,t=new V3(wdx*sp,0,wdz*sp);
+  if(weapon==='none'&&(key==='rifleIdle'||key==='aimIdle'))key='idle';if(key==='run'&&weapon!=='rifle'&&stance==='stand')key='uRun';if(key==='proneIdle'&&weapon!=='rifle')key='proneHold';if(key==='proneFwd')key=weapon==='rifle'?'rCrawl':'uCrawl';if(sitting)key='sit';const sp=(mag&&SPD[key])?SPD[key]*(run?(weapon==='rifle'?1:1.3):Math.max(.6,mag))*((key==='crouchWalk'&&(mag>.8||autoRun))?1.35:1):0,t=new V3(wdx*sp,0,wdz*sp);
   vel.lerp(t,Math.min(1,dt*(air?2.5:14)));
-  if(!air)setBase(key,.2,false,(key==='lowIdle'||key==='proneHold')?0:stance==='prone'?(key==='lowCrawl'?2.2:2.5):key==='uRun'?1.2:/^crouch(Walk|Back|Strafe)/.test(key)?2.2:(key==='runSt'||key==='walkSt'||key==='ascSt')?1.5:1);if(key==='proneHold'&&cur&&cur.ts===0&&cur.t===0)cur.t=.1;
+  if(!air)setBase(key,.2,false,(key==='lowIdle'||key==='proneHold')?0:stance==='prone'?(key==='lowCrawl'?2.2:2.5):key==='uRun'?1.2:/^crouch(Walk|Back|Strafe)/.test(key)?2.2:(key==='runSt'||key==='walkSt'||key==='ascSt')?1.5:1);if(key==='proneHold'&&cur&&cur.ts===0&&cur.t===0)cur.t=.1;if(key==='crouchWalk'&&cur&&cur.k==='crouchWalk')cur.ts=(mag>.8||autoRun)?2.8:2.2;
  }
  if(!swimming&&!wall)tryMove(vel.x*dt*((busy&&!busy.run)?0:1),vel.z*dt*((busy&&!busy.run)?0:1));
  pushOutCar();
