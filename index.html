@@ -24,6 +24,7 @@ body.drv #rp button:not(#bCar):not(#bView),body.drv #wbar,body.drv #ring{display
 .cb{display:none}body.drv .cb,body.edt .cb{display:flex}
 #bDo{display:none!important}#gtm{position:fixed;top:44px;left:50%;transform:translateX(-50%);font:700 15px Tahoma,sans-serif;color:#ffe066;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}
 body.edt #ring{pointer-events:auto;z-index:5}
+#lk{position:fixed;width:46px;height:46px;border-radius:50%;border:2px solid #fff9;background:#0006;display:none;transform:translate(-50%,-50%);pointer-events:none;z-index:4;align-items:center;justify-content:center}#lk svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .13s;z-index:7}body.drv #bCar{display:flex!important}
 .g{background:rgba(0,0,0,.6)!important}
 #rot{position:fixed;inset:0;background:#10151cf2;display:none;align-items:center;justify-content:center;font-size:20px;z-index:8;text-align:center}
@@ -40,7 +41,7 @@ body.edt #ring{pointer-events:auto;z-index:5}
 <button id="bEdit" data-a="edit" style="left:94%;top:8%;--k:.65">⚙</button>
 <div id="ed" style="display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);gap:6px;z-index:6"><button class="g" data-e="+">تكبير +</button><button class="g" data-e="-">تصغير −</button><button class="g" data-e="reset">إعادة الضبط</button><button class="g" data-e="done">تم</button></div><div id="rp"><button id="bFire2" data-h="fire"></button><button id="bSpr" data-a="sprint"></button><button id="bView" data-a="view"></button><button id="bLL" data-a="leanL"></button><button id="bLR" data-a="leanR"></button><button id="bPeek" data-a="peek"></button><button id="bSit" data-a="sit"></button><button id="bBlk" data-a="block"></button><button id="bJump" data-a="jump"></button><button id="bAim" data-a="aim"></button><button id="bCr" data-a="crouch"></button><button id="bPr" data-a="prone"></button><button id="bRe" data-a="reload"></button><button id="bRo" data-a="roll"></button><button id="bDo" data-a="dodge"></button><button id="bCar" data-a="car"></button></div><div id="wbar"><div class="sl" data-w="rifle"></div><div class="sl" data-w="knife"></div><div class="sl" data-w="sword"></div><div class="sl" data-w="gren"></div></div><div id="spd"></div><div id="rot">لف الموبايل أفقي 🔄</div>
 <div id="fade"></div><button class="cb" id="bSL"></button><button class="cb" id="bSR"></button><button class="cb" id="bGas"></button><button class="cb" id="bBrk"></button><button class="cb" id="bHB"></button><button class="cb" id="bHorn"></button>
-<div id="gtm"></div>
+<div id="lk"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div id="gtm"></div>
 <div id="msg">الجويستيك الشمال للحركة (اسحبه لآخره = جري) • اسحب يمين الشاشة للكاميرا</div><div id="err"></div>
 <script>onerror=(m,u,l)=>{const e=document.getElementById('err');e.style.display='block';e.textContent+=m+' @'+l+'\n'}</script>
 <script src="three.min.js"></script>
@@ -209,11 +210,11 @@ applyLay();
  bf.addEventListener('pointerdown',e=>{e.preventDefault();if(editing)return;bf.setPointerCapture(e.pointerId);fireIds.set(e.pointerId,{x:e.clientX,y:e.clientY});fireHeld=true});
  bf.addEventListener('pointermove',e=>{const p=fireIds.get(e.pointerId);if(!p||editing)return;look(e.clientX-p.x,e.clientY-p.y);p.x=e.clientX;p.y=e.clientY});
  ['pointerup','pointercancel'].forEach(t=>bf.addEventListener(t,e=>{fireIds.delete(e.pointerId);fireHeld=fireIds.size>0}))});
-const ring=$('ring'),knob=$('knob');let jid=null,jo={x:0,y:0};
-$('zl').addEventListener('pointerdown',e=>{if(jid!==null)return;jid=e.pointerId;$('zl').setPointerCapture(jid);jo={x:e.clientX,y:e.clientY};ring.style.left=jo.x+'px';ring.style.top=jo.y+'px'});
+const ring=$('ring'),knob=$('knob'),lk=$('lk');let lkx=0,lky=0;let jid=null,jo={x:0,y:0};
+$('zl').addEventListener('pointerdown',e=>{if(jid!==null)return;jid=e.pointerId;$('zl').setPointerCapture(jid);jo={x:e.clientX,y:e.clientY};ring.style.left=jo.x+'px';ring.style.top=jo.y+'px';autoRun=false;jx=jy=0;const R0=60*(lay.ring||DEF.ring)[2];lkx=jo.x;lky=jo.y-R0*2.2;lk.style.left=lkx+'px';lk.style.top=lky+'px';lk.style.display='flex';lk.style.background='#0006'});
 $('zl').addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clientX-jo.x,dy=e.clientY-jo.y;const RK=(lay.ring||DEF.ring)[2],R=60*RK,l=Math.hypot(dx,dy),m=Math.min(l,R);if(l>0){dx*=m/l;dy*=m/l}
- jx=dx/R;jy=-dy/R;knob.style.transform=`translate(${dx/RK}px,${dy/RK}px)`});
-['pointerup','pointercancel'].forEach(t=>$('zl').addEventListener(t,e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;knob.style.transform='';applyLay()}));
+ jx=dx/R;jy=-dy/R;knob.style.transform=`translate(${dx/RK}px,${dy/RK}px)`;if(!autoRun&&stance==='stand'&&!aiming&&Math.hypot(e.clientX-lkx,e.clientY-lky)<R*.85){autoRun=true;lk.style.background='#ffd34dcc'}});
+['pointerup','pointercancel'].forEach(t=>$('zl').addEventListener(t,e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;knob.style.transform='';lk.style.display='none';if(autoRun){jx=0;jy=1}applyLay()}));
 let lid=null,lx=0,ly=0;const look=(dx,dy)=>{cy-=dx*.0055;cp=clamp(cp-dy*.0045,-1.05,.7);lastLook=performance.now()};
 $('zr').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){$('zr').requestPointerLock?.();return}if(lid!==null)return;lid=e.pointerId;$('zr').setPointerCapture(lid);lx=e.clientX;ly=e.clientY});
 $('zr').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')return;if(e.pointerId!==lid)return;look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY});
@@ -377,8 +378,7 @@ function enterCar(){sitting=false;aiming=false;leanDir=0;stance='stand';fireHeld
   Object.assign(busy,{cx:1,free:1,hr:1,after:()=>{car.drv=true;base=null}});fd.style.opacity=0},0)}
 // ---------- main update
 function update(dt){now+=dt;
- if(mag>.8&&!aiming&&!car.drv&&(stance==='stand'||stance==='crouch'))autoT+=dt;else if(mag<.1){autoT=0;autoRun=false}
- if(autoT>.12)autoRun=true;ring.style.borderColor=autoRun?'#ffd34d':'';
+ if(autoRun&&(stance!=='stand'||aiming||car.drv||dead)){autoRun=false;if(jid===null){jx=jy=0}}ring.style.borderColor=autoRun?'#ffd34d':'';
 if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=carIn.hb=0}
  const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
  mx=jx+kx;my=jy+ky;mag=Math.min(1,Math.hypot(mx,my));if(mag<.15){mag=0}
