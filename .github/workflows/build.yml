@@ -218,7 +218,7 @@ jobs:
                           for (Map.Entry<WebSocket, JSONObject> en : info.entrySet()) {
                               JSONObject m = new JSONObject();
                               m.put("t", "lobby");
-                              m.put("you", en.getValue().getInt("id"))
+                              m.put("you", en.getValue().getInt("id"));
                               m.put("host", host);
                               m.put("players", arr);
                               if (en.getKey().isOpen()) en.getKey().send(m.toString());
