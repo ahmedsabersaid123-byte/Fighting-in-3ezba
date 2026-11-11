@@ -462,7 +462,7 @@ if(!car.drv){carIn.gas=carIn.brk=carIn.sl=carIn.sr=carIn.hb=0}
   if(mag>0&&!air&&stance==='stand'&&P.x>11.2&&P.x<16.8&&P.z>5.4&&P.z<15.4)stairT=.35;stairT=Math.max(0,stairT-dt);onStairs=stairT>0;
   if(stance==='stand'){if(!mag)key=faceCam&&Math.abs(d)>.6?(d>0?'turnL':'turnR'):(aiming||firing)?'aimIdle':'rifleIdle';else if(Math.abs(f)>=Math.abs(r))key=f>=0?(onStairs?(run?'runSt':mag>.55?'walkSt':'ascSt'):(run?'run':'walk')):(run?'runBack':'walkBack');else key=r>0?'strafeR':'strafeL'}
   else if(stance==='crouch')key=!mag?((aiming||firing)?'crouchAim':'crouchIdle'):(Math.abs(r)>Math.abs(f)?(r>0?'crouchStrafeR':'crouchStrafeL'):(f>=-.3?'crouchWalk':'crouchBack'));else key=mag?(f<-.3?'pBack':'proneFwd'):(firing?'pFire':(faceCam&&d<-.6?'pTurnR':(faceCam&&d>.6?'pTurnL':'proneIdle')));
-  if(weapon==='none'&&(key==='rifleIdle'||key==='aimIdle'))key='idle';if(key==='run'&&weapon!=='rifle'&&stance==='stand')key='uRun';if(key==='proneIdle'&&weapon!=='rifle')key='proneHold';if(key==='proneFwd')key=weapon==='rifle'?'rCrawl':'uCrawl';if(sitting)key='sit';const sp=(mag&&SPD[key])?SPD[key]*(run?(weapon==='rifle'?1:1.3):Math.max(.6,mag))*((key==='crouchWalk'&&(mag>.8||autoRun))?1.35:1):0,t=new V3(wdx*sp,0,wdz*sp);
+  if(weapon!=='rifle'&&(key==='rifleIdle'||key==='aimIdle'))key='idle';if(key==='run'&&weapon!=='rifle'&&stance==='stand')key='uRun';if(key==='proneIdle'&&weapon!=='rifle')key='proneHold';if(key==='proneFwd')key=weapon==='rifle'?'rCrawl':'uCrawl';if(sitting)key='sit';const sp=(mag&&SPD[key])?SPD[key]*(run?(weapon==='rifle'?1:1.3):Math.max(.6,mag))*((key==='crouchWalk'&&(mag>.8||autoRun))?1.35:1):0,t=new V3(wdx*sp,0,wdz*sp);
   vel.lerp(t,Math.min(1,dt*(air?2.5:14)));
   if(!air)setBase(key,.2,false,(key==='lowIdle'||key==='proneHold')?0:stance==='prone'?(key==='lowCrawl'?2.2:2.5):key==='uRun'?1.2:/^crouch(Walk|Back|Strafe)/.test(key)?2.2:(key==='runSt'||key==='walkSt'||key==='ascSt')?1.5:1);if(key==='proneHold'&&cur&&cur.ts===0&&cur.t===0)cur.t=.1;if(key==='crouchWalk'&&cur&&cur.k==='crouchWalk')cur.ts=(mag>.8||autoRun)?2.8:2.2;
  }
@@ -515,7 +515,7 @@ function buildPack(i){if(packG){packG.parent&&packG.parent.remove(packG);packG=n
  box(p.w,p.h,p.d,0,0,0);box(p.w*.92,p.h*.26,p.d*1.1,0,p.h*.38,0,dk);if(p.p){box(p.w*.2,p.h*.5,p.d*.7,p.w*.6,-p.h*.12,0,dk);box(p.w*.2,p.h*.5,p.d*.7,-p.w*.6,-p.h*.12,0,dk)}
  if(p.r){const c=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,p.w*1.05,12),dk);c.rotation.z=Math.PI/2;c.position.set(0,-p.h/2-.05,0);packG.add(c)}
  packG.position.set(0,.03,-.14-p.d/2+.015);let bb=bones;try{bb=CHR[UST.char]?CHR[UST.char].bn:bones}catch(e){}bb[SP1].add(packG)}
-const UST=Object.assign({map:'train',mode:0,name:'لاعب',char:'soldier',kskin:0,skin:0,pack:0,prim:'rifle',melee:'knife'},uld('st',{}));
+const UST=Object.assign({map:'train',mode:0,name:'لاعب',char:'soldier',gun:'def',kskin:0,skin:0,pack:0,prim:'rifle',melee:'knife'},uld('st',{}));
 const UMAPS=[{id:'train',n:'ساحة التدريب',d:'جرّب التحكم والأسلحة',ready:1,modes:['تدريب حر'],c:['#2f6b2f','#9fd0f0']},
 {id:'ezba',n:'العزبة',d:'خريطة ريفية صغيرة',ready:0,modes:['منفرد + بوتات','فرق + بوتات','فريق ضد فريق (أصحاب)'],c:['#a8672a','#f4d58d']},
 {id:'menofia',n:'المنوفية',d:'باتل رويال — 50 لاعب',ready:0,modes:['باتل رويال (بوتات)'],c:['#1b4332','#74c69d']},
@@ -535,7 +535,7 @@ const UI=window.UI={
  pickMode(i){UST.mode=i;UI.refresh();UI.maps()},
  locker(t){t=t||'char';let h=tabsH([['char','الشخصية'],['gun','الأسلحة'],['bag','الشنط'],['thr','المقذوفات']],t,'UI.locker');
   if(t==='char')h+=`<div class="grid">${CHARS.map(c=>`<div class="card ${UST.char===c.id?'sel':''}" onclick="UI.char('${c.id}')"><span class="ic">${c.id==='soldier'?'🪖':'🧍'}</span>${c.n}<small>${UST.char===c.id?'مفعّل':'اضغط للتجربة'}</small></div>`).join('')}</div>${UST.char!=='soldier'?'':`<div class="note" style="margin-top:10px">لون زي الجندي</div><div class="grid">${SKINS.map((x,i)=>`<div class="card ${UST.skin===i?'sel':''}" onclick="UI.skin(${i})"><span class="ic">🪖</span>${x.n}<small>${UST.skin===i?'مفعّل':'اضغط للتجربة'}</small></div>`).join('')}</div>`}`;
-  else if(t==='gun')h+=`<div class="note">السلاح الأساسي</div><div class="grid"><div class="card sel" onclick="UI.gun('rifle')"><span class="ic">🔫</span>الرشاش M<small>مفعّل</small></div>${['AK','قناصة','شوزن'].map(n=>`<div class="card lock"><span class="ic">🔫</span>${n}<small>🔒 قريباً</small></div>`).join('')}</div><div class="note" style="margin-top:10px">السلاح القريب</div><div class="grid"><div class="card ${UST.melee==='knife'&&!UST.kskin?'sel':''}" onclick="UI.kskin(0)"><span class="ic">🔪</span>سكينة<small>${UST.melee==='knife'&&!UST.kskin?'مفعّل':'اضغط للتجربة'}</small></div><div class="card ${UST.melee==='knife'&&UST.kskin?'sel':''}" onclick="UI.kskin(1)"><span class="ic">🗡️</span>سكينة الشاي<small>${UST.melee==='knife'&&UST.kskin?'مفعّل':'اضغط للتجربة'}</small></div><div class="card ${UST.melee==='sword'?'sel':''}" onclick="UI.melee('sword')"><span class="ic">🗡️</span>سيف<small>${UST.melee==='sword'?'مفعّل':'اضغط للتجربة'}</small></div></div>`;
+  else if(t==='gun')h+=`<div class="note">السلاح الأساسي</div><div class="grid">${WCAT.map(w=>`<div class="card ${UST.gun===w.id?'sel':''}" onclick="UI.gun2('${w.id}')"><span class="ic">🔫</span>${w.n}<small>${UST.gun===w.id?'مفعّل':'اضغط للتجربة'}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">السلاح القريب</div><div class="grid"><div class="card ${UST.melee==='knife'&&!UST.kskin?'sel':''}" onclick="UI.kskin(0)"><span class="ic">🔪</span>سكينة<small>${UST.melee==='knife'&&!UST.kskin?'مفعّل':'اضغط للتجربة'}</small></div><div class="card ${UST.melee==='knife'&&UST.kskin?'sel':''}" onclick="UI.kskin(1)"><span class="ic">🗡️</span>سكينة الشاي<small>${UST.melee==='knife'&&UST.kskin?'مفعّل':'اضغط للتجربة'}</small></div><div class="card ${UST.melee==='sword'?'sel':''}" onclick="UI.melee('sword')"><span class="ic">🗡️</span>سيف<small>${UST.melee==='sword'?'مفعّل':'اضغط للتجربة'}</small></div></div>`;
   else if(t==='bag')h+=`<div class="note">الشنطة بتظهر على ضهر اللاعب — لف اللاعب بصباعك تشوفها</div><div class="grid">${PACKS.map((p,i)=>`<div class="card ${UST.pack===i?'sel':''}" onclick="UI.pack(${i})"><span class="ic">${i?'🎒':'🚫'}</span>${p.n}<small>${UST.pack===i?'مرتدية':(i?'مستوى '+p.lv:'بدون')}</small></div>`).join('')}</div>`;
   else h+=`<div class="grid"><div class="card"><span class="ic">💣</span>قنبلة<small>×2 في العزبة</small></div><div class="card"><span class="ic">☁️</span>دخان<small>×2 — قريباً</small></div><div class="card"><span class="ic">🔥</span>مولوتوف<small>×2 — قريباً</small></div></div><div class="note" style="margin-top:10px">في خريطة العزبة تختار سلاحين وسكينة أو سيف، ومعاك قنبلتين ودخانتين ومولوتوفين، وفي شوب مجاني للاسكوبات والإضافات.</div>`;
   umodal('الخزانة',h,1)},
@@ -544,6 +544,7 @@ const UI=window.UI={
  kskin(v){setKnifeSkin(v).then(()=>UI.melee('knife'))},
  skin(i){UST.skin=i;usv('st',UST);UI.look();UI.locker('char')},
  pack(i){UST.pack=i;usv('st',UST);UI.look();UI.locker('bag')},
+ gun2(id){applyGun(id).then(()=>{setWeapon('rifle');UI.locker('gun')})},
  gun(w){setWeapon(w);UI.locker('gun')},
  melee(w){UST.melee=w;usv('st',UST);setWeapon(w);UI.locker('gun')},
  look(){if(UST.char==='soldier')skins.forEach(m=>{(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x.color&&x.color.setHex(SKINS[UST.skin].h))});buildPack(UST.pack)},
@@ -572,12 +573,13 @@ UI.refresh();applySet();UI.look();
 // ===================== extra characters + lobby scene =====================
 const CHARS=[{id:'soldier',n:'الجندي'},{id:'ronaldo',n:'رونالدو',f:'char_ronaldo.bin'},{id:'messi',n:'ميسي',f:'char_messi.bin'},{id:'spidey',n:'سبايدرمان',f:'char_spidey.bin'},{id:'pubgm',n:'مقاتل الببجي',f:'char_pubgm.bin'},{id:'girl',n:'فتاة الببجي',f:'char_girl.bin'},{id:'inferno',n:'الجحيم',f:'char_inferno.bin'}];
 const CHM={},CHP={};
-function parseBin(buf,skinned,mk){const dv=new DataView(buf),jl=dv.getUint32(0,true),hd=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl))),b=4+jl;
+function parseBin(buf,skinned,mk){const jl=new DataView(buf).getUint32(0,true),hd=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl)));return buildPrims(buf,4+jl,hd,skinned,mk)}
+function buildPrims(buf,b,hd,skinned,mk){
  const mats=hd.mats.map(m=>{let map=null;if(m.tex){const img=new Image();img.src=URL.createObjectURL(new Blob([new Uint8Array(buf,b+m.tex.off,m.tex.len)],{type:m.tex.mime}));map=new THREE.Texture(img);map.flipY=false;map.anisotropy=4;img.onload=()=>{map.needsUpdate=true}}
   return new THREE.MeshStandardMaterial({map,color:map?0xffffff:new THREE.Color(m.color[0],m.color[1],m.color[2]),roughness:.8,metalness:.05,side:THREE.DoubleSide,skinning:skinned,alphaTest:m.alpha?.4:0,envMap:ENVTEX||null,envMapIntensity:.6})});
- return hd.prims.map(p=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,b+p.pos,p.n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(buf,b+p.nrm,p.n*3),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(buf,b+p.uv,p.n*2),2));
+ return hd.prims.map(p=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,b+p.pos,p.n*3),3));if(p.nrm!==undefined)g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(buf,b+p.nrm,p.n*3),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(buf,b+p.uv,p.n*2),2));
   if(skinned){g.setAttribute('skinIndex',new THREE.BufferAttribute(Float32Array.from(new Uint8Array(buf,b+p.sj,p.n*4)),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Float32Array(buf,b+p.sw,p.n*4),4))}
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf,b+p.idx,p.ni),1));return mk(g,mats[p.mat])})}
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf,b+p.idx,p.ni),1));if(p.nrm===undefined)g.computeVertexNormals();return mk(g,mats[p.mat])})}
 async function getAsset(f){let st='';for(const u of ['assets/'+f,'./assets/'+f,'/assets/'+f]){try{const r=await fetch(u);if(r.ok)return await r.arrayBuffer();st+=r.status+' '}catch(e){st+='ERR '}}throw new Error(st.trim())}
 function hdrOf(buf){const jl=new DataView(buf).getUint32(0,true);return JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl)))}
 const NB=D.bones.length,PARN=D.parent,SBQ=[],SBP=[];
@@ -591,14 +593,21 @@ const LHA=D.bones.indexOf('LeftArm'),LFA=D.bones.indexOf('LeftForeArm'),LHD=D.bo
 function rebind(){const bb=(CHR[UST.char]||{bn:bones}).bn;bb[RHI].add(rifle);bb[RHI].add(knife);bb[RHI].add(sword);buildPack(UST.pack)}
 const K1=new THREE.Vector3(),K2=new THREE.Vector3(),K3=new THREE.Vector3(),K4=new THREE.Vector3(),K5=new THREE.Vector3(),K6=new THREE.Vector3(),K7=new THREE.Vector3(),K8=new THREE.Vector3(),K9=new THREE.Vector3(),K10=new THREE.Vector3(),_ma=new THREE.Matrix4(),_mb=new THREE.Matrix4(),_qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qh=new THREE.Quaternion(),_qp=new THREE.Quaternion();
 function turnBone(bone,from,to){_qa.setFromUnitVectors(from.clone().normalize(),to.clone().normalize());bone.getWorldQuaternion(_qb);_qb.premultiply(_qa);bone.parent.getWorldQuaternion(_qp);bone.quaternion.copy(_qp.invert().multiply(_qb));bone.updateMatrixWorld(true)}
-function ikLeft(){try{const c=CHR[UST.char];if(!c||!rifle.visible||car.drv)return;
- rifle.updateMatrix();_ma.copy(bones[RHI].matrixWorld).multiply(rifle.matrix).invert();K1.setFromMatrixPosition(bones[LHD].matrixWorld).applyMatrix4(_ma);_mb.copy(c.bn[RHI].matrixWorld).multiply(rifle.matrix);K1.applyMatrix4(_mb);
- const A=c.bn[LHA],B=c.bn[LFA],H=c.bn[LHD];K2.setFromMatrixPosition(A.matrixWorld);K3.setFromMatrixPosition(B.matrixWorld);K4.setFromMatrixPosition(H.matrixWorld);
+function ikLeft(){try{const c=CHR[UST.char],wpn=GUN.id!=='def';if((!c&&!wpn)||!rifle.visible||car.drv)return;const bb=c?c.bn:bones;
+ if(wpn){K1.copy(GUN.gl).applyMatrix4(rifle.matrixWorld)}else{rifle.updateMatrix();_ma.copy(bones[RHI].matrixWorld).multiply(rifle.matrix).invert();K1.setFromMatrixPosition(bones[LHD].matrixWorld).applyMatrix4(_ma);_mb.copy(bb[RHI].matrixWorld).multiply(rifle.matrix);K1.applyMatrix4(_mb)}
+ const A=bb[LHA],B=bb[LFA],H=bb[LHD];K2.setFromMatrixPosition(A.matrixWorld);K3.setFromMatrixPosition(B.matrixWorld);K4.setFromMatrixPosition(H.matrixWorld);
+ if(wpn){K5.subVectors(K1,K2).normalize();K1.addScaledVector(K5,-0.06)}
  const L1=K2.distanceTo(K3),L2=K3.distanceTo(K4);K5.subVectors(K1,K2);let d=K5.length();if(d<1e-4)return;d=Math.min(Math.max(d,Math.abs(L1-L2)+.01),L1+L2-.002);K5.normalize();
  const x=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(L1*L1-x*x,0));K6.subVectors(K3,K2);K6.addScaledVector(K5,-K6.dot(K5));if(K6.lengthSq()<1e-8)K6.set(0,-1,0);K6.normalize();
  K7.copy(K2).addScaledVector(K5,x).addScaledVector(K6,h);H.getWorldQuaternion(_qh);
  turnBone(A,K8.subVectors(K3,K2),K9.subVectors(K7,K2));K3.setFromMatrixPosition(B.matrixWorld);K4.setFromMatrixPosition(H.matrixWorld);K10.copy(K2).addScaledVector(K5,d);
  turnBone(B,K8.subVectors(K4,K3),K9.subVectors(K10,K3));H.parent.getWorldQuaternion(_qp);H.quaternion.copy(_qp.invert().multiply(_qh));H.updateMatrixWorld(true)}catch(e){if(!window.__ikE){window.__ikE=1;utoast('IK: '+e.message,4000)}}}
+const WCAT=[{id:'def',n:'الرشاش M (الأساسي)'},{id:'ar1',n:'رشاش هجومي 1'},{id:'ar2',n:'رشاش هجومي 2'},{id:'ar3',n:'كلاشنكوف'},{id:'scar',n:'سكار'},{id:'snp1',n:'قناصة 1'},{id:'snp2',n:'قناصة 2'},{id:'smg1',n:'رشاش خفيف 1'},{id:'smg2',n:'رشاش خفيف 2'},{id:'smg3',n:'رشاش خفيف 3'},{id:'smg4',n:'رشاش خفيف 4'},{id:'smg5',n:'رشاش خفيف 5'},{id:'mpx',n:'MPX'},{id:'sg1',n:'شوزن 1'},{id:'sg2',n:'شوزن 2'},{id:'pst1',n:'مسدس 1'},{id:'pst2',n:'مسدس 2'},{id:'pst3',n:'مسدس 3'},{id:'rev1',n:'ريفولفر 1'},{id:'rev2',n:'ريفولفر 2'}];
+let WLOADED=null,GUN={id:'def'};const wModels={};
+function loadWeapons(){return WLOADED||(WLOADED=(async()=>{try{const buf=await getAsset('weapons.bin'),jl=new DataView(buf).getUint32(0,true),hd=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl))),b=4+jl;
+ for(const w of hd.weapons){const g=new THREE.Group();buildPrims(buf,b,w,false,(ge,m)=>{const me=new THREE.Mesh(ge,m);me.castShadow=true;g.add(me);return me});g.visible=false;rifle.add(g);wModels[w.id]={g,gl:new THREE.Vector3(w.gripL[0],w.gripL[1],w.gripL[2]),muz:new THREE.Vector3(w.muz[0],w.muz[1],w.muz[2])}}return true}catch(e){utoast('تعذّر تحميل ملف الأسلحة ('+e.message+')',4500);return false}})())}
+async function applyGun(id){if(id!=='def')await loadWeapons();const gs=Object.values(wModels).map(w=>w.g);rifle.children.forEach(c=>{c.visible=false});
+ if(id==='def'||!wModels[id]){UST.gun='def';GUN={id:'def'};rifle.children.forEach(c=>{if(!gs.includes(c))c.visible=true})}else{UST.gun=id;wModels[id].g.visible=true;GUN={id,gl:wModels[id].gl,muz:wModels[id].muz}}usv('st',UST)}
 function loadChar(id){const c=CHARS.find(x=>x.id===id);if(!c||!c.f)return Promise.resolve();return CHP[id]||(CHP[id]=(async()=>{utoast('جاري تحميل '+c.n+'...');try{const buf=await getAsset(c.f);const hd0=hdrOf(buf),csk=hd0.bp?buildCharSkel(hd0):null;if(csk)CHR[id]=csk;CHM[id]=parseBin(buf,true,(g,m)=>{const s=new THREE.SkinnedMesh(g,m);s.frustumCulled=false;s.castShadow=true;s.visible=false;ch.add(s);s.bind(csk?csk.sk:skel,new THREE.Matrix4());return s})}catch(e){CHM[id]=null;utoast('تعذّر تحميل '+c.n+' ('+e.message+') — افحص الملفات من الإعدادات ← عام',4500)}})())}
 async function setChar(id){await loadChar(id);if(id!=='soldier'&&!CHM[id])id='soldier';UST.char=id;if(id==='soldier')Object.keys(CHR).length;usv('st',UST);skins.forEach(m=>{m.visible=id==='soldier'});for(const k in CHM)(CHM[k]||[]).forEach(m=>{m.visible=k===id});rebind()}
 let kTea=null;
@@ -610,5 +619,5 @@ LS.add(new THREE.HemisphereLight(0xffe2c0,0x3a4458,1.15));{const a=new THREE.Dir
 const LPP=new Float32Array(150*3);for(let i=0;i<150;i++){LPP[i*3]=(Math.random()-.5)*7;LPP[i*3+1]=Math.random()*3;LPP[i*3+2]=(Math.random()-.5)*7}
 const LPG=new THREE.BufferGeometry();LPG.setAttribute('position',new THREE.BufferAttribute(LPP,3));LS.add(new THREE.Points(LPG,new THREE.PointsMaterial({color:0xffe3b0,size:.035,transparent:true,opacity:.6})));
 function lobbyTick(dt){for(let i=0;i<150;i++){LPP[i*3+1]+=dt*.08;if(LPP[i*3+1]>3)LPP[i*3+1]=0}LPG.attributes.position.needsUpdate=true;if(ENVTEX&&!LS.environment)LS.environment=ENVTEX}
-LS.add(ch);if(UST.char!=="soldier")setChar(UST.char);if(UST.kskin)setKnifeSkin(1);
+LS.add(ch);if(UST.char!=="soldier")setChar(UST.char);if(UST.kskin)setKnifeSkin(1);if(UST.gun&&UST.gun!=='def')applyGun(UST.gun);
 </script></body></html>
